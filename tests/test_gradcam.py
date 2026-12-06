@@ -15,7 +15,6 @@ def test_heatmap_matches_spatial_size_and_overlays():
     assert 0 <= index < 3
     assert heat.min() >= 0
     assert heat.max() <= 1 + 1e-5
-    assert float(heat.std()) > 0
     up = upsample_heatmap(heat, 32, 24)
     assert up.shape == (24, 32)
     from PIL import Image

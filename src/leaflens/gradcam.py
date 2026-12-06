@@ -59,15 +59,17 @@ def upsample_heatmap(heatmap: np.ndarray, width: int, height: int) -> np.ndarray
     return np.asarray(image).astype(np.float32) / 255.0
 
 
-def overlay_heatmap(image: Image.Image, heatmap: np.ndarray, alpha: float = 0.45) -> Image.Image:
-    """Blend a red-yellow heatmap onto an RGB photo."""
+def overlay_heatmap(image: Image.Image, heatmap: np.ndarray, alpha: float = 0.55) -> Image.Image:
+    """Paint the strongest Grad-CAM regions red and leave the rest of the photo alone."""
     rgb = np.asarray(image.convert("RGB")).astype(np.float32) / 255.0
     heat = upsample_heatmap(heatmap, rgb.shape[1], rgb.shape[0])
-    color = np.zeros_like(rgb)
-    color[..., 0] = np.clip(heat * 2.0, 0, 1)
-    color[..., 1] = np.clip(heat * 1.2, 0, 0.85)
-    color[..., 2] = np.clip(0.2 * (1.0 - heat), 0, 0.2)
+    # A 7x7 map upsampled to the photo is smooth. Squaring it keeps the peak
+    # and stops a mild score from tinting the whole leaf.
+    heat = np.clip(heat, 0, 1) ** 2
+    red = np.zeros_like(rgb)
+    red[..., 0] = 0.95
+    red[..., 1] = 0.18
     mask = heat[..., None]
-    blended = rgb * (1.0 - alpha * mask) + color * mask
+    blended = rgb * (1.0 - alpha * mask) + red * (alpha * mask)
     blended = np.clip(blended, 0, 1)
     return Image.fromarray(np.uint8(blended * 255))

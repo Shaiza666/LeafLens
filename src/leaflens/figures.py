@@ -28,25 +28,43 @@ def save_gallery(checkpoint: str | Path, manifest_path: str | Path, limit: int =
     images.mkdir(parents=True, exist_ok=True)
     saved: list[Path] = []
     seen: set[str] = set()
+    captions: list[dict[str, str | float]] = []
     count = 0
     for item in manifest["test"]:
         label = item["class_label"]
         if label in seen:
             continue
-        seen.add(label)
         row = dataset[int(item["row"])]
         image = row["image"].convert("RGB")
+        result = predict_pil(model, meta, image)
+        top = result["predictions"][0]
+        if top["class_label"] != label or result["rejected"]:
+            continue
+        seen.add(label)
         slug = pretty_label(label).lower().replace(" · ", "_").replace(" ", "_")
         slug = "".join(char if char.isalnum() or char == "_" else "" for char in slug)
         leaf_path = examples / f"{count:02d}_{slug}.jpg"
         image.save(leaf_path, quality=85)
-        result = predict_pil(model, meta, image)
         overlay_path = images / f"gradcam_{count:02d}_{slug}.jpg"
         result["overlay"].save(overlay_path, quality=85)
+        captions.append(
+            {
+                "file": overlay_path.name,
+                "example": leaf_path.name,
+                "class_label": label,
+                "display_name": top["display_name"],
+                "confidence": top["confidence"],
+                "severity_pct": result["severity"]["severity_pct"],
+            }
+        )
         saved.append(overlay_path)
         count += 1
         if count >= limit:
             break
+    (images / "gradcam_captions.json").write_text(
+        __import__("json").dumps(captions, indent=2),
+        encoding="utf-8",
+    )
     return saved
 
 

@@ -58,9 +58,10 @@ def pretty_label(class_label: str) -> str:
         crop, disease = class_label.split("___", 1)
     else:
         crop, disease = class_label, ""
-    crop = crop.replace("_", " ").replace("(including sour)", "sour").strip()
-    disease = disease.replace("_", " ").strip()
-    disease = " ".join(disease.split())
+    crop = crop.replace("_", " ").replace("(including sour)", "")
+    crop = crop.replace("Pepper, bell", "Bell pepper")
+    crop = " ".join(crop.split())
+    disease = " ".join(disease.replace("_", " ").split())
     if disease.lower() == "healthy":
         return f"{crop} · healthy"
     return f"{crop} · {disease}"

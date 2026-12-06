@@ -33,4 +33,6 @@ def test_thirty_eight_classes_match_the_knowledge_base():
 
 def test_pretty_label_keeps_crop_and_disease():
     assert pretty_label("Tomato___Late_blight") == "Tomato · Late blight"
+    assert pretty_label("Cherry_(including_sour)___healthy") == "Cherry · healthy"
+    assert pretty_label("Pepper,_bell___healthy") == "Bell pepper · healthy"
     assert "healthy" in pretty_label("Apple___healthy")

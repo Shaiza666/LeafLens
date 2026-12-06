@@ -1,18 +1,20 @@
 # Checkpoints
 
-`leaflens train` writes an inference checkpoint (state dict plus a small metadata
-block) to the path in the YAML config, usually `models/mobilenetv3_small.pt` or
-`models/efficientnet_b0.pt`. Optimizer state is not stored.
+These files are the inference weights from the CPU run recorded in `results/`.
 
-The app loads `results/comparison.json` and uses `best_checkpoint` when that
-file exists. Otherwise it looks for `models/leaflens.pt`, then the two names
-above.
+| File | Size | Role |
+| --- | --- | --- |
+| `efficientnet_b0.pt` | 15.75 MB | Best test macro-F1. The app loads this via `results/comparison.json`. |
+| `mobilenetv3_small.pt` | 6.07 MB | Second backbone from the same split. |
+| `efficientnet_b0.onnx` | 15.45 MB | ONNX export of the best checkpoint. Logits match PyTorch within 1e-5. |
 
-If this folder only has this note, diagnosis is turned off until you train:
+Each file is a state dict plus a small metadata block (class list, image size, ImageNet mean and standard deviation). Optimizer state is not stored.
+
+`scripts/download_weights.py` prints whatever is in this folder. It does not fetch weights from the network. To train again:
 
 ```bash
-leaflens train --config configs/mobilenetv3_small.yaml
+leaflens train --config configs/efficientnet_b0.yaml
+leaflens export --checkpoint models/efficientnet_b0.pt --output models/efficientnet_b0.onnx
 ```
 
-`scripts/download_weights.py` prints the files that are present. It does not
-fetch weights from the network.
+If this folder has no `.pt` file, the Gradio app and `POST /predict` stay up and say that diagnosis is off.

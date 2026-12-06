@@ -1,0 +1,63 @@
+{
+  "onnx": "models/efficientnet_b0.onnx",
+  "onnx_cpu": {
+    "provider": "CPUExecutionProvider",
+    "batch": 1,
+    "image_size": 224,
+    "warmup": 10,
+    "repeats": 40,
+    "mean_ms": 3.2449154749826903,
+    "p50_ms": 3.181848999815884,
+    "p95_ms": 3.56753714994511
+  },
+  "pytorch_cpu": {
+    "provider": "pytorch-cpu",
+    "batch": 1,
+    "image_size": 224,
+    "warmup": 5,
+    "repeats": 20,
+    "mean_ms": 8.33185215000185,
+    "p50_ms": 8.306442000048264,
+    "p95_ms": 8.513860049936284
+  },
+  "mobilenetv3_small_onnx_cpu": {
+    "provider": "CPUExecutionProvider",
+    "batch": 1,
+    "image_size": 224,
+    "warmup": 10,
+    "repeats": 40,
+    "mean_ms": 0.8271583999771792,
+    "p50_ms": 0.8194030000368002,
+    "p95_ms": 0.8759750000194797
+  },
+  "mobilenetv3_small_pytorch_cpu": {
+    "provider": "pytorch-cpu",
+    "batch": 1,
+    "image_size": 224,
+    "warmup": 5,
+    "repeats": 20,
+    "mean_ms": 3.448858050023773,
+    "p50_ms": 3.4219530000427767,
+    "p95_ms": 3.628212550177068
+  },
+  "efficientnet_b0_onnx_cpu": {
+    "provider": "CPUExecutionProvider",
+    "batch": 1,
+    "image_size": 224,
+    "warmup": 10,
+    "repeats": 40,
+    "mean_ms": 3.2449154749826903,
+    "p50_ms": 3.181848999815884,
+    "p95_ms": 3.56753714994511
+  },
+  "efficientnet_b0_pytorch_cpu": {
+    "provider": "pytorch-cpu",
+    "batch": 1,
+    "image_size": 224,
+    "warmup": 5,
+    "repeats": 20,
+    "mean_ms": 8.33185215000185,
+    "p50_ms": 8.306442000048264,
+    "p95_ms": 8.513860049936284
+  }
+}

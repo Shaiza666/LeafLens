@@ -1,0 +1,33 @@
+{
+  "name": "baseline_frozen_mnv3",
+  "checkpoint": "models/mobilenetv3_small.pt",
+  "backbone": "mobilenetv3_small_100",
+  "freeze_backbone": true,
+  "sources": [
+    "plantvillage"
+  ],
+  "scores": {
+    "pv_val": {
+      "n": 456,
+      "accuracy": 0.8771929824561403,
+      "macro_f1": 0.8756545021569712
+    },
+    "pv_test": {
+      "n": 608,
+      "accuracy": 0.84375,
+      "macro_f1": 0.844512723761446
+    },
+    "pd_val": {
+      "n": 351,
+      "accuracy": 0.14814814814814814,
+      "macro_f1": 0.13319597936828564,
+      "n_classes_present": 27
+    },
+    "pd_test": {
+      "n": 236,
+      "accuracy": 0.21610169491525424,
+      "macro_f1": 0.2070904293836945,
+      "n_classes_present": 27
+    }
+  }
+}

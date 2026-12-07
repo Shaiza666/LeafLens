@@ -1,0 +1,13 @@
+{
+  "method": "hsv-color-heuristic (affected = leaf-like pixels outside the green band)",
+  "split": "PlantSeg test",
+  "test": {
+    "n_images": 2295,
+    "dice_micro": 0.2739849671727078,
+    "iou_micro": 0.1587384593770935,
+    "dice_mean_per_image": 0.24514457284132746,
+    "iou_mean_per_image": 0.1655659895612916,
+    "precision_micro": 0.26336907369271734,
+    "recall_micro": 0.2854926175380807
+  }
+}

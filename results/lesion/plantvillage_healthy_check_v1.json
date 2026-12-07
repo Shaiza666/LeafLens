@@ -1,0 +1,17 @@
+{
+  "split": "PlantVillage test subset, healthy classes only",
+  "n_images": 192,
+  "checkpoint": "models/lesion_unet.pt",
+  "lesion_segmentation": {
+    "mean_pct": 64.15317708333333,
+    "median_pct": 75.72,
+    "share_below_5pct": 0.06770833333333333,
+    "share_above_20pct": 0.8385416666666666
+  },
+  "hsv_rule": {
+    "mean_pct": 12.531614583333335,
+    "median_pct": 5.390000000000001,
+    "share_below_5pct": 0.4635416666666667,
+    "share_above_20pct": 0.15104166666666666
+  }
+}

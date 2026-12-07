@@ -1,0 +1,239 @@
+{
+  "api": {
+    "base": "http://127.0.0.1:8000",
+    "checks": [
+      {
+        "check": "GET /health",
+        "ok": true,
+        "status": 200,
+        "body": {
+          "status": "ok",
+          "version": "0.1.0",
+          "weights_loaded": true,
+          "lesion_model_loaded": true,
+          "detail": ""
+        }
+      },
+      {
+        "check": "GET /classes",
+        "ok": true,
+        "status": 200
+      },
+      {
+        "check": "GET /docs",
+        "ok": true,
+        "status": 200
+      },
+      {
+        "check": "GET /openapi.json",
+        "ok": true,
+        "status": 200,
+        "paths": [
+          "/classes",
+          "/health",
+          "/predict"
+        ]
+      },
+      {
+        "check": "POST /predict 00_apple_apple_scab.jpg",
+        "ok": true,
+        "status": 200,
+        "seconds": 0.487,
+        "top": "Apple___Apple_scab",
+        "confidence": 0.999,
+        "rejected": false,
+        "severity_method": "lesion-segmentation",
+        "severity_pct": 1.51,
+        "lesion_png": true,
+        "urdu_script": true
+      },
+      {
+        "check": "POST /predict 01_apple_black_rot.jpg",
+        "ok": true,
+        "status": 200,
+        "seconds": 0.144,
+        "top": "Apple___Black_rot",
+        "confidence": 0.9878,
+        "rejected": false,
+        "severity_method": "lesion-segmentation",
+        "severity_pct": 6.42,
+        "lesion_png": true,
+        "urdu_script": true
+      },
+      {
+        "check": "POST /predict 02_apple_cedar_apple_rust.jpg",
+        "ok": true,
+        "status": 200,
+        "seconds": 0.213,
+        "top": "Apple___Cedar_apple_rust",
+        "confidence": 0.9975,
+        "rejected": false,
+        "severity_method": "lesion-segmentation",
+        "severity_pct": 19.7,
+        "lesion_png": true,
+        "urdu_script": true
+      },
+      {
+        "check": "POST /predict 03_apple_healthy.jpg",
+        "ok": true,
+        "status": 200,
+        "seconds": 0.147,
+        "top": "Apple___healthy",
+        "confidence": 0.9305,
+        "rejected": false,
+        "severity_method": "lesion-segmentation",
+        "severity_pct": 0.0,
+        "lesion_png": true,
+        "urdu_script": true
+      },
+      {
+        "check": "POST /predict 04_blueberry_healthy.jpg",
+        "ok": true,
+        "status": 200,
+        "seconds": 0.14,
+        "top": "Blueberry___healthy",
+        "confidence": 0.9623,
+        "rejected": false,
+        "severity_method": "lesion-segmentation",
+        "severity_pct": 2.54,
+        "lesion_png": true,
+        "urdu_script": true
+      },
+      {
+        "check": "POST /predict 05_cherry_powdery_mildew.jpg",
+        "ok": true,
+        "status": 200,
+        "seconds": 0.152,
+        "top": "Cherry_(including_sour)___Powdery_mildew",
+        "confidence": 0.9997,
+        "rejected": false,
+        "severity_method": "lesion-segmentation",
+        "severity_pct": 82.64,
+        "lesion_png": true,
+        "urdu_script": true
+      },
+      {
+        "check": "POST /predict 06_cherry_healthy.jpg",
+        "ok": true,
+        "status": 200,
+        "seconds": 0.118,
+        "top": "Cherry_(including_sour)___healthy",
+        "confidence": 0.9658,
+        "rejected": false,
+        "severity_method": "lesion-segmentation",
+        "severity_pct": 4.65,
+        "lesion_png": true,
+        "urdu_script": true
+      },
+      {
+        "check": "POST /predict 07_corn_maize_cercospora_leaf_spot_gray_leaf_spot.jpg",
+        "ok": true,
+        "status": 200,
+        "seconds": 0.195,
+        "top": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+        "confidence": 0.7617,
+        "rejected": false,
+        "severity_method": "lesion-segmentation",
+        "severity_pct": 62.61,
+        "lesion_png": true,
+        "urdu_script": true
+      },
+      {
+        "check": "POST /predict 02342.png",
+        "ok": true,
+        "status": 200,
+        "seconds": 0.236,
+        "top": "Tomato___Leaf_Mold",
+        "confidence": 0.6657,
+        "rejected": false,
+        "severity_method": "lesion-segmentation",
+        "severity_pct": 23.31,
+        "lesion_png": true,
+        "urdu_script": true
+      },
+      {
+        "check": "POST /predict 02402.png",
+        "ok": true,
+        "status": 200,
+        "seconds": 0.555,
+        "top": "Cherry_(including_sour)___healthy",
+        "confidence": 0.9511,
+        "rejected": false,
+        "severity_method": "lesion-segmentation",
+        "severity_pct": 0.0,
+        "lesion_png": true,
+        "urdu_script": true
+      },
+      {
+        "check": "POST /predict 02462.png",
+        "ok": true,
+        "status": 200,
+        "seconds": 0.603,
+        "top": "Raspberry___healthy",
+        "confidence": 0.9993,
+        "rejected": false,
+        "severity_method": "lesion-segmentation",
+        "severity_pct": 0.0,
+        "lesion_png": true,
+        "urdu_script": true
+      },
+      {
+        "check": "POST /predict 02542.png",
+        "ok": true,
+        "status": 200,
+        "seconds": 8.8,
+        "top": "Tomato___Early_blight",
+        "confidence": 0.2136,
+        "rejected": true,
+        "severity_method": "lesion-segmentation",
+        "severity_pct": 18.63,
+        "lesion_png": true,
+        "urdu_script": true
+      },
+      {
+        "check": "POST /predict ILSVRC2012_val_00002210.JPEG",
+        "ok": true,
+        "status": 200,
+        "seconds": 0.148,
+        "top": "Tomato___Early_blight",
+        "confidence": 0.2201,
+        "rejected": true,
+        "severity_method": "lesion-segmentation",
+        "severity_pct": 4.72,
+        "lesion_png": true,
+        "urdu_script": true
+      },
+      {
+        "check": "POST /predict non-image -> 400",
+        "ok": true,
+        "status": 400
+      },
+      {
+        "check": "POST /predict empty -> 400",
+        "ok": true,
+        "status": 400
+      }
+    ]
+  },
+  "ui": {
+    "base": "http://127.0.0.1:7860",
+    "checks": [
+      {
+        "check": "GET / (Gradio page)",
+        "ok": true,
+        "status": 200
+      },
+      {
+        "check": "Gradio Diagnose (/run) with an example leaf",
+        "ok": true,
+        "top": "Apple · Apple scab",
+        "lesion_map_returned": true,
+        "seconds": 1.38
+      }
+    ]
+  },
+  "passed": 21,
+  "total": 21,
+  "environment": "docker run --network host leaflens:latest (UI) and the same image running uvicorn on port 8000 (API); Docker 26.1.5, vfs storage, CPU only",
+  "images_note": "The 8 files in examples/, 4 PlantDoc test photos (field), and 1 Imagenette validation photo (not a plant)."
+}

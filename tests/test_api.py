@@ -77,3 +77,23 @@ def test_low_confidence_or_grey_image_is_flagged():
     body = response.json()
     assert body["rejected"] is True
     assert body["rejection_reasons"]
+
+
+def _has_arabic_script(text: str) -> bool:
+    return any("\u0600" <= char <= "\u06ff" for char in text)
+
+
+def test_urdu_advice_is_returned_as_arabic_script():
+    model = TinyClassifier(num_classes=len(CLASSES))
+    meta = {"backbone": "tiny", "num_classes": len(CLASSES), "classes": CLASSES, "image_size": 32}
+    client = TestClient(create_app(bundle=(model, meta), try_load=False))
+    response = client.post("/predict", files={"file": ("leaf.png", _png(), "image/png")})
+    assert response.status_code == 200
+    # Decode the JSON first. Checking an escaped dump ("\\u06..") for Urdu letters
+    # never matches, so the check has to run on the parsed strings.
+    advice_ur = response.json()["advice_ur"]
+    for key in ("crop", "disease", "symptoms", "disclaimer"):
+        assert _has_arabic_script(advice_ur[key]), key
+    assert not _has_arabic_script(response.json()["advice_en"]["symptoms"])
+    assert _has_arabic_script(response.content.decode("utf-8"))
+

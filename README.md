@@ -7,7 +7,7 @@
 [![checks](https://img.shields.io/badge/checks-ruff%20%2B%20pytest-2F6F4E)](.github/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-8A9A5B)](LICENSE)
 
-LeafLens is a small, runnable plant-pathology demo. You upload one leaf. A transfer-learned classifier returns the top three of 38 PlantVillage classes, a Grad-CAM heatmap, a colour-based estimate of how much of the leaf looks unlike healthy green, and a treatment card in English or Urdu. A PDF report packages the same reading. Every number in the tables below is rounded from a file in [`results/`](results/) produced by the training and export commands in this repo.
+LeafLens is a small, runnable plant-pathology demo. You upload one leaf. A transfer-learned classifier returns the top three of 38 PlantVillage classes, a Grad-CAM heatmap, a lesion map from a segmentation network with a severity estimate (lesion pixels divided by leaf pixels), and a treatment card in English or Urdu. A PDF report packages the same reading. Every number in the tables below is rounded from a file in [`results/`](results/) produced by the training and export commands in this repo.
 
 <p align="center">
   <img src="docs/images/app_diagnosis.png" alt="LeafLens diagnosis for cedar apple rust, with a Grad-CAM overlay and an English treatment card" width="860">
@@ -22,7 +22,7 @@ LeafLens is a small, runnable plant-pathology demo. You upload one leaf. A trans
 - Two ImageNet backbones, MobileNetV3-Small and EfficientNet-B0, with the trunk frozen and only the head trained. The machine used for the published run has no GPU.
 - A fixed, leaf-grouped train/validation/test split. No `leaf_id` is shared across the three subsets, and test rows are taken only from the mirror's held-out split.
 - Grad-CAM on the last convolutional map, drawn in red on the strongest regions.
-- A severity percentage from a fixed HSV rule, described in the app as a heuristic.
+- A lesion U-Net trained on PlantSeg field photos. Severity is lesion area divided by leaf area. The old HSV rule remains only as a fallback when the lesion weights are missing.
 - Rejection of low-confidence scores and of frames that do not contain enough leaf-like colour.
 - 38 disease cards with symptoms, cause, organic steps, chemical options, and prevention, in English and in Urdu script. Doses are omitted. The card tells you to confirm with a local agriculture extension officer.
 - Gradio UI (upload and webcam), FastAPI `POST /predict`, ONNX export, a PDF report, and a Dockerfile.
@@ -34,15 +34,33 @@ LeafLens is a small, runnable plant-pathology demo. You upload one leaf. A trans
 flowchart LR
   photo[Leaf photo] --> app[Gradio or FastAPI]
   app --> gate[Leaf-area and confidence checks]
-  app --> net[Frozen ImageNet trunk plus trained head]
+  app --> net[EfficientNet-B0 fine-tuned on PlantVillage and PlantDoc]
   net --> top3[Top 3 of 38 classes]
   net --> cam[Grad-CAM]
-  app --> sev[HSV severity heuristic]
+  app --> sev[Lesion U-Net severity]
   top3 --> kb[English and Urdu cards]
   top3 --> pdf[PDF report]
   cam --> pdf
   sev --> pdf
 ```
+
+## Field-photo upgrade (summary)
+
+Measured on CPU. Full tables, data, and limits are in [`docs/RESULTS.md`](docs/RESULTS.md). The app now loads `models/leaflens_field.pt` (EfficientNet-B0, last two trunk stages fine-tuned on PlantVillage plus PlantDoc train photos) and `models/lesion_unet.pt`.
+
+| Measure | Before | After |
+| --- | ---: | ---: |
+| PlantDoc test accuracy (236 field photos) | 0.3305 | 0.5763 |
+| PlantDoc test macro-F1 | 0.3029 | 0.5696 |
+| PlantVillage test accuracy (608) | 0.8586 | 0.8898 |
+| PlantVillage test macro-F1 | 0.8566 | 0.8905 |
+| ECE, both test sets (before / after temperature scaling) | | 0.1010 → 0.0470 |
+| Lesion Dice on PlantSeg test (2,295), HSV rule → U-Net | 0.2740 | 0.7603 |
+| Lesion IoU on PlantSeg test | 0.1587 | 0.6133 |
+| Mean severity on 192 healthy PlantVillage test leaves | 12.53% | 0.19% |
+| Non-plant photos rejected (Imagenette, 3,925) | 71.5% (old 0.40 rule) | 86.1% |
+
+The old 0.40 rule also rejected 30.5% of PlantDoc test photos, against 9.3% now. The "before" PlantDoc macro-F1 is re-scored at 0.3029 in this environment (0.3018 in the earlier file). Fine-tuning on PlantVillage alone raised lab accuracy to 0.9178 but lowered PlantDoc accuracy to 0.2839; the field gain comes from the PlantDoc training photos. Another crop's diseased photos (PlantSeg crops with no PlantVillage class) are rejected only 25.9% of the time. Not done: a live webcam test and a hosted deployment. The Docker image built and ran here (UI and API containers, 21 of 21 smoke checks).
 
 ## Results
 
@@ -125,9 +143,9 @@ curl -F "file=@examples/02_apple_cedar_apple_rust.jpg" http://127.0.0.1:8000/pre
 
 | Method | Path | Behaviour |
 | --- | --- | --- |
-| `GET` | `/health` | Reports whether a checkpoint loaded. |
+| `GET` | `/health` | Reports whether the classifier and the lesion network loaded. |
 | `GET` | `/classes` | The 38 class names, in model order. |
-| `POST` | `/predict` | Multipart field `file`. Top-3, severity, both languages, and a base64 Grad-CAM PNG. |
+| `POST` | `/predict` | Multipart field `file`. Top-3 (temperature-scaled), severity from the lesion network, both languages, a base64 Grad-CAM PNG, and a base64 lesion-map PNG. |
 
 Missing weights return HTTP 503 with a plain explanation. An unreadable upload returns HTTP 400.
 
@@ -138,7 +156,7 @@ docker build -t leaflens .
 docker run --rm -p 7860:7860 leaflens
 ```
 
-The image is large because it installs PyTorch. This environment has no Docker daemon, so the image was not built here. The Dockerfile copies `app.py`, the package, the fonts, the example leaves, and `models/`.
+The image is large because it installs PyTorch. The image was built and run on a CPU machine with Docker 26.1.5 (2.17 GB): one container served Gradio on port 7860 and another served `uvicorn` on port 8000, and `scripts/smoke_test.py` passed 21 of 21 checks against them ([`results/app_smoke_docker.json`](results/app_smoke_docker.json)). The API container is started with `docker run -p 8000:8000 leaflens uvicorn leaflens.api:app --host 0.0.0.0 --port 8000`. The Dockerfile installs CPU PyTorch and copies `app.py`, the package, the fonts, the example leaves, and `models/`.
 
 ## Project layout
 
@@ -148,13 +166,14 @@ configs/               YAML for the two backbones. Same data split.
 src/leaflens/          Package: data, training, Grad-CAM, UI, API, CLI.
 src/leaflens/knowledge/diseases.json
 models/                Committed checkpoints and the EfficientNet ONNX file.
-results/               Metrics, curves, confusion matrix, manifest, PlantDoc.
+results/               Metrics, curves, confusion matrix, manifest, PlantDoc, field runs, lesion and calibration results.
+docs/RESULTS.md        Field-photo upgrade: every table and its limits.
 examples/              Leaves the app offers as examples.
 docs/images/           Grad-CAM stills and screenshots of the running app.
 tests/                 Offline pytest. No dataset download.
 ```
 
-CLI commands: `train`, `evaluate`, `predict`, `export`, `download-data`, `field-eval`, `app`, `serve`.
+CLI commands: `train`, `evaluate`, `predict`, `export`, `download-data`, `field-eval`, `prepare-data`, `field-train`, `field-score`, `train-lesion`, `lesion-baseline`, `reliability`, `app`, `serve`.
 
 ## Dataset
 
@@ -164,15 +183,16 @@ Training images are the color PlantVillage set as released by [geraldmc/plantvil
 
 The upstream folder count is 54,304, one image more than the 54,303 reported in the paper. Leaf grouping does not cover every class: the mirror's card notes that tomato target spot is effectively ungrouped. This project's split still refuses to place one `leaf_id` in two subsets.
 
-Field images are [geraldmc/plantdoc-full](https://huggingface.co/datasets/geraldmc/plantdoc-full) revision `v0.1.0`, CC BY 4.0, a mirror of the PlantDoc classification set (Singh et al., 2020).
+Lesion masks come from [PlantSeg](https://huggingface.co/datasets/LFTTim/plantseg_disease_segmentation) (Wei et al., 2024, arXiv:2409.04038, CC BY-NC-ND 4.0), used for training and scoring the lesion network only. Field images are [geraldmc/plantdoc-full](https://huggingface.co/datasets/geraldmc/plantdoc-full) revision `v0.1.0`, CC BY 4.0, a mirror of the PlantDoc classification set (Singh et al., 2020).
 
 PlantVillage leaves were photographed on plain backgrounds in controlled light. A high score there is a score on that setup.
 
 ## Limitations
 
-- The published models saw 1,824 training images, with the trunk frozen. A GPU fine-tune on all 43,356 training rows of the mirror would be a different model.
-- Under the hand-made label map, PlantDoc accuracy is 0.3305. That is the field-photo measurement for this checkpoint.
-- Severity is the share of leaf-like pixels outside a fixed green hue band. Veins, gloss, shadow, yellow cultivars, and white mildew all move it. It is not a measured lesion area.
+- The lab-run models saw 1,824 PlantVillage training images with the trunk frozen. The field model adds 1,991 PlantDoc photos and trains the last two trunk stages for at most 12 epochs, one seed. A GPU fine-tune on the full training split would be a different model.
+- Under the hand-made label map, PlantDoc accuracy is 0.5763 for the field model (0.3305 for the earlier head-only checkpoint). Test classes have 4 to 12 photos each, and 16 of the 236 test photos have a near-duplicate in the training photos (see `docs/RESULTS.md`).
+- Severity comes from a lesion network scored on PlantSeg masks (Dice 0.7603). There are no leaf outlines or severity labels to score the percentage itself, and the leaf mask is a colour mask joined with the predicted lesions.
+- The rejection threshold keeps 95% of validation images. It rejects most non-plant photos (86.1%) but only 25.9% of photos of crops outside the 38 classes.
 - Grad-CAM shows where this network looked. It is not a clinician's outline of infected tissue.
 - The cards name organisms and the kinds of products extension services discuss. They are educational. They are not a spray prescription, and they leave the rate on the product label.
 - Several tomato leaf diseases remain easy to confuse at 16 test images per class. Early blight's F1 on this subset is 0.5.
@@ -180,15 +200,15 @@ PlantVillage leaves were photographed on plain backgrounds in controlled light. 
 
 ## Possible extensions
 
-- Unfreeze the trunk and train on the full leaf-grouped split with a GPU.
-- Fine-tune on field photographs and report that split separately.
-- Replace the HSV percentage with a segmentation model, and keep the heuristic as a baseline.
-- Calibrate the softmax so the rejection threshold is a measured false-accept rate.
-- Export a smaller mobile graph once the field accuracy is worth deploying.
+- Train all trunk stages on the full leaf-grouped split with a GPU, with several seeds.
+- Add an open-set head or crop detector so photos of uncovered crops are rejected more often.
+- Collect leaf outlines and severity grades so severity can be scored directly.
+- Test the webcam path and deploy a hosted demo.
+- Export the field classifier and the lesion network as a smaller mobile graph.
 
 ## Hugging Face Spaces
 
-The root `app.py` builds a Gradio `demo`. A Space needs that file, `requirements.txt`, and the committed `models/` weights. In the Space settings choose the Gradio SDK. The app reads `results/comparison.json` and loads `models/efficientnet_b0.pt`. Startup without that file still renders the UI and tells the visitor that diagnosis is off.
+The root `app.py` builds a Gradio `demo`. A Space needs that file, `requirements.txt`, and the committed `models/` weights. In the Space settings choose the Gradio SDK. The app loads `models/leaflens_field.pt` and `models/lesion_unet.pt`. Startup without that file still renders the UI and tells the visitor that diagnosis is off.
 
 ```text
 sdk: gradio

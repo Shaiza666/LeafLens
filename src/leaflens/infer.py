@@ -15,10 +15,27 @@ from leaflens.gradcam import GradCAM, overlay_heatmap
 from leaflens.kb import advice_sections, get_entry
 from leaflens.model import build_model
 from leaflens.paths import project_root
-from leaflens.severity import estimate_severity, looks_like_leaf
+from leaflens.severity import estimate_severity, lesion_overlay, looks_like_leaf
 
+# Used only when a checkpoint carries no fitted threshold (older weights).
 CONFIDENCE_THRESHOLD = 0.40
 LEAF_AREA_THRESHOLD = 8.0
+LESION_CHECKPOINT = "models/lesion_unet.pt"
+_LESION_CACHE: dict[str, Any] = {}
+
+
+def load_lesion_model(path: str | Path | None = None) -> Any | None:
+    """Lesion U-Net if its weights exist, else ``None`` (severity falls back to HSV)."""
+    target = Path(path) if path else project_root() / LESION_CHECKPOINT
+    key = str(target)
+    if key not in _LESION_CACHE:
+        if not target.is_file():
+            _LESION_CACHE[key] = None
+        else:
+            from leaflens.lesion import load_segmenter
+
+            _LESION_CACHE[key] = load_segmenter(target)[0]
+    return _LESION_CACHE[key]
 
 
 def candidate_checkpoints() -> list[Path]:
@@ -32,6 +49,7 @@ def candidate_checkpoints() -> list[Path]:
         best = payload.get("best_checkpoint")
         if best:
             ordered.append(root / best)
+    ordered = [root / "models" / "leaflens_field.pt", *ordered]
     ordered.extend(
         [
             root / "models" / "leaflens.pt",
@@ -79,11 +97,13 @@ def _prepare(image: Image.Image, image_size: int) -> torch.Tensor:
     return transform(image.convert("RGB")).unsqueeze(0)
 
 
-def rejection_reasons(confidence: float, severity: dict[str, Any]) -> list[str]:
+def rejection_reasons(
+    confidence: float, severity: dict[str, Any], threshold: float = CONFIDENCE_THRESHOLD
+) -> list[str]:
     reasons = []
     if not looks_like_leaf(severity, LEAF_AREA_THRESHOLD):
         reasons.append("not_enough_leaf")
-    if confidence < CONFIDENCE_THRESHOLD:
+    if confidence < threshold:
         reasons.append("low_confidence")
     return reasons
 
@@ -95,10 +115,14 @@ def predict_pil(
     *,
     device: torch.device | None = None,
     top_k: int = 3,
+    lesion_model: Any | None = None,
 ) -> dict[str, Any]:
     device = device or torch.device("cpu")
     image = image.convert("RGB")
-    severity = estimate_severity(image)
+    severity = estimate_severity(image, lesion_model=lesion_model)
+    lesion_mask = severity.pop("lesion_mask", None)
+    temperature = float(meta.get("temperature", 1.0))
+    threshold = float(meta.get("reject_threshold", CONFIDENCE_THRESHOLD))
     tensor = _prepare(image, int(meta["image_size"])).to(device)
     cam_engine = GradCAM(model)
     try:
@@ -107,7 +131,7 @@ def predict_pil(
         cam_engine.close()
     with torch.no_grad():
         logits = model(tensor)
-        probabilities = torch.softmax(logits, dim=1)[0]
+        probabilities = torch.softmax(logits / temperature, dim=1)[0]
     k = min(top_k, probabilities.shape[0])
     values, indices = torch.topk(probabilities, k)
     classes: list[str] = list(meta["classes"])
@@ -128,8 +152,9 @@ def predict_pil(
             }
         )
     top = predictions[0]
-    reasons = rejection_reasons(top["confidence"], severity)
+    reasons = rejection_reasons(top["confidence"], severity, threshold)
     overlay = overlay_heatmap(image, heatmap)
+    lesion_image = lesion_overlay(image, lesion_mask) if lesion_mask is not None else None
     message = _message(reasons, top)
     return {
         "rejected": bool(reasons),
@@ -140,6 +165,9 @@ def predict_pil(
         "advice_en": advice_sections(top["class_label"], "en"),
         "advice_ur": advice_sections(top["class_label"], "ur"),
         "overlay": overlay,
+        "lesion_overlay": lesion_image,
+        "temperature": temperature,
+        "reject_threshold": threshold,
         "checkpoint_backbone": meta.get("backbone"),
         "image_size": int(meta["image_size"]),
     }
@@ -158,8 +186,9 @@ def _message(reasons: list[str], top: dict[str, Any]) -> str:
         )
     if "low_confidence" in reasons:
         return (
-            f"The top class is only {top['confidence']:.0%} confident. "
-            "Treat this as a hint and confirm it with a local agriculture extension officer."
+            f"The top class is only {top['confidence']:.0%} confident, below the calibrated cut-off. "
+            "The photo may show a crop or problem the model was not trained on. Treat this as a "
+            "hint and confirm it with a local agriculture extension officer."
         )
     if top.get("healthy"):
         return "The model reads this leaf as healthy. Keep scouting; a photo can miss early symptoms."

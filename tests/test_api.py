@@ -97,3 +97,22 @@ def test_urdu_advice_is_returned_as_arabic_script():
     assert not _has_arabic_script(response.json()["advice_en"]["symptoms"])
     assert _has_arabic_script(response.content.decode("utf-8"))
 
+
+def test_health_reports_lesion_model_flag_and_fitted_threshold():
+    model = TinyClassifier(num_classes=len(CLASSES))
+    meta = {
+        "backbone": "tiny",
+        "num_classes": len(CLASSES),
+        "classes": CLASSES,
+        "image_size": 32,
+        "temperature": 2.0,
+        "reject_threshold": 0.99,
+    }
+    client = TestClient(create_app(bundle=(model, meta), try_load=False))
+    assert client.get("/health").json()["lesion_model_loaded"] is False
+    body = client.post("/predict", files={"file": ("leaf.png", _png(), "image/png")}).json()
+    assert body["temperature"] == 2.0
+    assert body["reject_threshold"] == 0.99
+    assert "low_confidence" in body["rejection_reasons"]
+    assert body["severity"]["method"] == "hsv-color-heuristic"
+    assert body["lesion_png_base64"] is None

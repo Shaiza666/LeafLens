@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CANDIDATES = [
+    ROOT / "models" / "leaflens_field.pt",
     ROOT / "models" / "leaflens.pt",
     ROOT / "models" / "mobilenetv3_small.pt",
     ROOT / "models" / "efficientnet_b0.pt",

@@ -69,11 +69,17 @@ def build_pdf(result: dict, destination: str | Path) -> Path:
     _write_wrapped(pdf, "Severity estimate", height=7)
     pdf.set_font("Noto", size=11)
     pdf.set_text_color(20, 20, 20)
-    _write_wrapped(
-        pdf,
-        f"{severity['severity_pct']:.1f}% of leaf-like pixels ({severity['band']}). "
-        f"Leaf covers about {severity['leaf_area_pct']:.1f}% of the frame.",
-    )
+    if severity.get("method") == "lesion-segmentation":
+        line = (
+            f"{severity['severity_pct']:.1f}% of the leaf is marked as lesion ({severity['band']}). "
+            f"Leaf covers about {severity['leaf_area_pct']:.1f}% of the frame."
+        )
+    else:
+        line = (
+            f"{severity['severity_pct']:.1f}% of leaf-like pixels ({severity['band']}). "
+            f"Leaf covers about {severity['leaf_area_pct']:.1f}% of the frame."
+        )
+    _write_wrapped(pdf, line)
     _write_wrapped(pdf, severity["note"])
 
     advice = result["advice_en"]

@@ -10,6 +10,7 @@ from PIL import Image
 from leaflens import __version__
 from leaflens.infer import (
     load_checkpoint,
+    load_lesion_model,
     missing_weights_message,
     predict_pil,
     resolve_checkpoint,
@@ -101,6 +102,12 @@ def _advice_markdown(result: dict[str, Any], language: str) -> str:
 
 def _severity_markdown(result: dict[str, Any]) -> str:
     stats = result["severity"]
+    if stats.get("method") == "lesion-segmentation":
+        return (
+            f"**{stats['severity_pct']:.1f}%** of the leaf is marked as lesion ({stats['band']}). "
+            f"Lesions cover **{stats['lesion_area_pct']:.1f}%** of the frame and the leaf about "
+            f"**{stats['leaf_area_pct']:.1f}%**.\n\n{stats['note']}"
+        )
     return (
         f"**{stats['severity_pct']:.1f}%** of leaf-like pixels look unlike healthy green "
         f"({stats['band']}). The leaf covers about **{stats['leaf_area_pct']:.1f}%** of the frame.\n\n"
@@ -108,8 +115,13 @@ def _severity_markdown(result: dict[str, Any]) -> str:
     )
 
 
-def build_demo(bundle: tuple[Any, dict] | None = None) -> gr.Blocks:
-    state: dict[str, Any] = {"bundle": bundle, "error": ""}
+def build_demo(bundle: tuple[Any, dict] | None = None, lesion_model: Any | None = None) -> gr.Blocks:
+    state: dict[str, Any] = {"bundle": bundle, "error": "", "lesion": lesion_model}
+    if lesion_model is None and bundle is None:
+        try:
+            state["lesion"] = load_lesion_model()
+        except Exception:  # noqa: BLE001 — severity falls back to the colour rule
+            state["lesion"] = None
     if bundle is None:
         path = resolve_checkpoint()
         if path is None:
@@ -126,7 +138,7 @@ def build_demo(bundle: tuple[Any, dict] | None = None) -> gr.Blocks:
         if state["bundle"] is None:
             raise gr.Error(state["error"] or missing_weights_message())
         model, meta = state["bundle"]
-        result = predict_pil(model, meta, image)
+        result = predict_pil(model, meta, image, lesion_model=state["lesion"])
         labels = {row["display_name"]: row["confidence"] for row in result["predictions"]}
         banner = result["message"]
         if result["rejected"]:
@@ -134,6 +146,7 @@ def build_demo(bundle: tuple[Any, dict] | None = None) -> gr.Blocks:
         return (
             labels,
             result["overlay"],
+            result.get("lesion_overlay"),
             _severity_markdown(result),
             _advice_markdown(result, language),
             banner,
@@ -154,7 +167,7 @@ def build_demo(bundle: tuple[Any, dict] | None = None) -> gr.Blocks:
 
     banner = state["error"] or (
         "Upload one leaf. You will get the top three classes, a Grad-CAM heatmap, "
-        "a colour-based severity estimate, and treatment notes in English or Urdu."
+        "a lesion map with a severity estimate, and treatment notes in English or Urdu."
     )
     with gr.Blocks(title="LeafLens", theme=THEME, css=CSS) as demo:
         gr.HTML(
@@ -188,7 +201,9 @@ def build_demo(bundle: tuple[Any, dict] | None = None) -> gr.Blocks:
             with gr.Column(scale=6):
                 status = gr.Textbox(label="Reading", interactive=False)
                 scores = gr.Label(label="Top 3", num_top_classes=3)
-                heatmap = gr.Image(label="Grad-CAM overlay", height=280)
+                with gr.Row():
+                    heatmap = gr.Image(label="Grad-CAM overlay", height=260)
+                    lesions = gr.Image(label="Lesion map (orange)", height=260)
                 severity = gr.Markdown(label="Severity")
                 advice = gr.HTML(label="Treatment card")
         diagnosis = gr.State(None)
@@ -198,13 +213,14 @@ def build_demo(bundle: tuple[Any, dict] | None = None) -> gr.Blocks:
         gr.Markdown(
             "<p class='ll-note'>PlantVillage photos are detached leaves on plain backgrounds. "
             "A high score there does not mean the same score in a field. "
-            "The heatmap explains the model. The percentage is a colour heuristic, not a "
-            "measured lesion area. Confirm any treatment with a local agriculture extension officer.</p>"
+            "The heatmap explains the classifier. The lesion map comes from a separate segmentation "
+            "network trained on field photos; its percentage is an estimate. Confirm any treatment "
+            "with a local agriculture extension officer.</p>"
         )
         run_button.click(
             run,
             inputs=[image, language],
-            outputs=[scores, heatmap, severity, advice, status, diagnosis],
+            outputs=[scores, heatmap, lesions, severity, advice, status, diagnosis],
         )
         language.change(refresh_language, inputs=[language, diagnosis], outputs=[advice])
         report_button.click(make_report, inputs=[diagnosis], outputs=[report_file])

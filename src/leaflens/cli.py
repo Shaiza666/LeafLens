@@ -85,12 +85,14 @@ def _cmd_field(args: argparse.Namespace) -> None:
 
 
 def _cmd_prepare(args: argparse.Namespace) -> None:
-    from leaflens.prepare import prepare_plantdoc, prepare_plantseg
+    from leaflens.prepare import prepare_healthy_negatives, prepare_plantdoc, prepare_plantseg
 
     if args.dataset in ("plantdoc", "all"):
         print(f"plantdoc -> {prepare_plantdoc()}", flush=True)
     if args.dataset in ("plantseg", "all"):
         print(f"plantseg -> {prepare_plantseg()}", flush=True)
+    if args.dataset in ("negatives", "all"):
+        print(f"healthy negatives -> {prepare_healthy_negatives()}", flush=True)
 
 
 def _cmd_field_train(args: argparse.Namespace) -> None:
@@ -115,6 +117,12 @@ def _cmd_train_lesion(args: argparse.Namespace) -> None:
         train_limit=args.train_limit,
         threads=args.threads,
         checkpoint=args.checkpoint,
+        out_dir=args.out_dir,
+        init_checkpoint=args.init_checkpoint,
+        healthy_negatives=args.healthy_negatives,
+        train_seed=args.train_seed,
+        lr=args.lr,
+        encoder_lr=args.encoder_lr,
     )
     print(json.dumps(metrics["test"], indent=2))
 
@@ -193,7 +201,7 @@ def build_parser() -> argparse.ArgumentParser:
     field.set_defaults(func=_cmd_field)
 
     prepare = sub.add_parser("prepare-data", help="Cache resized PlantDoc and PlantSeg copies")
-    prepare.add_argument("--dataset", default="all", choices=["plantdoc", "plantseg", "all"])
+    prepare.add_argument("--dataset", default="all", choices=["plantdoc", "plantseg", "negatives", "all"])
     prepare.set_defaults(func=_cmd_prepare)
 
     ftrain = sub.add_parser("field-train", help="Train on PlantVillage and/or PlantDoc and score both test sets")
@@ -213,6 +221,12 @@ def build_parser() -> argparse.ArgumentParser:
     lesion.add_argument("--train-limit", type=int, default=None)
     lesion.add_argument("--threads", type=int, default=4)
     lesion.add_argument("--checkpoint", default="models/lesion_unet.pt")
+    lesion.add_argument("--out-dir", default="results/lesion")
+    lesion.add_argument("--init-checkpoint", default=None)
+    lesion.add_argument("--healthy-negatives", action="store_true")
+    lesion.add_argument("--train-seed", type=int, default=None)
+    lesion.add_argument("--lr", type=float, default=1e-3)
+    lesion.add_argument("--encoder-lr", type=float, default=3e-4)
     lesion.set_defaults(func=_cmd_train_lesion)
 
     lbase = sub.add_parser("lesion-baseline", help="Score the old HSV rule against PlantSeg test masks")

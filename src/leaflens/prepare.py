@@ -133,3 +133,40 @@ def prepare_plantseg(size: int = 256, out_dir: Path | None = None) -> Path:
         )
     (out / "index.json").write_text(json.dumps(rows), encoding="utf-8")
     return out
+
+
+def prepare_healthy_negatives(size: int = 256, seed: int = 42, out_dir: Path | None = None) -> Path:
+    """Healthy leaves with empty lesion masks, from training splits only.
+
+    PlantSeg has no healthy photos, so a network trained on it alone marks
+    healthy tissue as lesion. This writes PlantVillage healthy leaves from the
+    manifest's train subset and PlantDoc healthy leaves from the PlantDoc
+    training slice (never their validation or test images).
+    """
+    from leaflens.config import load_config
+    from leaflens.data import build_or_load_manifest, load_plantvillage
+    from leaflens.fielddata import load_plantdoc_index, split_plantdoc
+
+    out = out_dir or data_root() / f"healthy_negatives_{size}"
+    out.mkdir(parents=True, exist_ok=True)
+    empty = Image.fromarray(np.zeros((size, size), dtype=np.uint8))
+    rows: list[dict[str, Any]] = []
+    config = load_config(project_root() / "configs" / "field" / "base.yaml")
+    dataset = load_plantvillage()
+    manifest = build_or_load_manifest(config, dataset)
+    sources = [
+        ("plantvillage", dataset[int(item["row"])]["image"])
+        for item in manifest["train"]
+        if item["class_label"].endswith("healthy")
+    ]
+    doc = split_plantdoc(load_plantdoc_index(), seed=seed)
+    for row in doc["train"]:
+        if row["target_name"] and row["target_name"].endswith("healthy"):
+            sources.append(("plantdoc", Image.open(row["path"])))
+    for index, (source, image) in enumerate(sources):
+        stem = f"{index:05d}"
+        image.convert("RGB").resize((size, size), Image.BILINEAR).save(out / f"{stem}.jpg", quality=92)
+        empty.save(out / f"{stem}.png")
+        rows.append({"id": index, "source": source, "split": "train", "lesion_fraction": 0.0})
+    (out / "index.json").write_text(json.dumps(rows), encoding="utf-8")
+    return out

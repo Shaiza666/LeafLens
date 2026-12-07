@@ -8,3 +8,5 @@ data/raw/
 **/*.md
 !README.md
 results/**/last.pt
+runs/
+results/

@@ -79,6 +79,20 @@ def ood_logits(checkpoint: str | Path, out_path: Path) -> dict[str, np.ndarray]:
     return arrays
 
 
+def fixed_rule(experiment_dir: Path, ood: dict[str, np.ndarray] | None, threshold: float = 0.40) -> dict[str, Any]:
+    """The pre-calibration app rule: raw softmax (T = 1) and a hand-set 0.40 cut."""
+    blob = np.load(experiment_dir / "logits.npz")
+    out: dict[str, Any] = {"rule": "raw softmax top probability < 0.40", "threshold": threshold,
+                           "in_distribution": {}, "out_of_distribution": {}}
+    for name in ("pv_test", "pd_test"):
+        out["in_distribution"][name] = selective_report(
+            softmax(blob[f"{name}_logits"]), blob[f"{name}_targets"], threshold
+        )
+    for name, logits in (ood or {}).items():
+        out["out_of_distribution"][name] = ood_report(softmax(logits), threshold)
+    return out
+
+
 def reliability_for(experiment_dir: Path, ood: dict[str, np.ndarray] | None) -> dict[str, Any]:
     blob = np.load(experiment_dir / "logits.npz")
     val_logits = np.concatenate([blob["pv_val_logits"], blob["pd_val_logits"]])
@@ -157,6 +171,8 @@ def run_reliability(deploy: str, baseline: str = "baseline_frozen_b0") -> dict[s
             ood_path = directory / "ood_logits.npz"
             ood = dict(np.load(ood_path)) if ood_path.is_file() else ood_logits(project_root() / ckpt, ood_path)
         result = reliability_for(directory, ood)
+        if directory.name == baseline:
+            result["old_app_rule"] = fixed_rule(directory, ood)
         payload["experiments"][directory.name] = result
         if directory.name in (deploy, baseline):
             cal = result["calibration"]["both_tests"]
@@ -165,7 +181,7 @@ def run_reliability(deploy: str, baseline: str = "baseline_frozen_b0") -> dict[s
                                 directory / "reliability.png")
     payload["deploy"] = deploy
     payload["ood_sets"] = {
-        "imagenette_val": "Imagenette 160 px validation split (fast.ai), 10 ImageNet classes, no plants.",
+        "imagenette_val": "Imagenette 160 px validation split (Jeremy Howard), 10 ImageNet classes, no plants.",
         "plantseg_uncovered_crops": "PlantSeg test photos of crops with no PlantVillage class: "
         + ", ".join(sorted(UNCOVERED_PLANTS)) + ". Images are the 256x256 resized copies.",
     }

@@ -100,8 +100,9 @@ class PlantSegDataset(Dataset):
     def __getitem__(self, index: int) -> tuple[torch.Tensor, torch.Tensor]:
         row = self.rows[index]
         stem = f"{int(row['id']):05d}"
-        image = np.asarray(Image.open(self.folder / f"{stem}.jpg").convert("RGB"))
-        mask = np.asarray(Image.open(self.folder / f"{stem}.png")) > 127
+        folder = Path(row["folder"]) if "folder" in row else self.folder
+        image = np.asarray(Image.open(folder / f"{stem}.jpg").convert("RGB"))
+        mask = np.asarray(Image.open(folder / f"{stem}.png")) > 127
         if self.train:
             if self.rng.random() < 0.5:
                 image, mask = image[:, ::-1], mask[:, ::-1]
@@ -205,6 +206,9 @@ def train_segmenter(
     threads: int = 4,
     out_dir: str = "results/lesion",
     checkpoint: str = "models/lesion_unet.pt",
+    init_checkpoint: str | None = None,
+    healthy_negatives: bool = False,
+    train_seed: int | None = None,
 ) -> dict[str, Any]:
     torch.manual_seed(seed)
     random.seed(seed)
@@ -215,7 +219,19 @@ def train_segmenter(
     val_rows = [row for row in rows if row["split"] == "validation"]
     test_rows = [row for row in rows if row["split"] == "test"]
     if train_limit and train_limit < len(train_rows):
-        train_rows = random.Random(seed).sample(train_rows, train_limit)
+        train_rows = random.Random(seed if train_seed is None else train_seed).sample(train_rows, train_limit)
+    n_plantseg_train = len(train_rows)
+    n_negatives = 0
+    if healthy_negatives:
+        neg_folder = data_root() / f"healthy_negatives_{INPUT_SIZE}"
+        index_path = neg_folder / "index.json"
+        if not index_path.is_file():
+            raise FileNotFoundError(f"{index_path} is missing. Run `leaflens prepare-data --dataset negatives`.")
+        negatives = json.loads(index_path.read_text(encoding="utf-8"))
+        for row in negatives:
+            row["folder"] = str(neg_folder)
+        n_negatives = len(negatives)
+        train_rows = train_rows + negatives
     destination = project_root() / out_dir
     destination.mkdir(parents=True, exist_ok=True)
     train_loader = DataLoader(PlantSegDataset(train_rows, folder, train=True, seed=seed),
@@ -223,7 +239,10 @@ def train_segmenter(
     val_loader = DataLoader(PlantSegDataset(val_rows, folder, train=False), batch_size=16)
     test_loader = DataLoader(PlantSegDataset(test_rows, folder, train=False), batch_size=16)
 
-    model = LesionUNet(encoder, pretrained=True)
+    model = LesionUNet(encoder, pretrained=init_checkpoint is None)
+    if init_checkpoint:
+        init_model, _ = load_segmenter(project_root() / init_checkpoint)
+        model.load_state_dict(init_model.state_dict())
     optimizer = torch.optim.AdamW(
         [
             {"params": model.encoder.parameters(), "lr": encoder_lr},
@@ -276,6 +295,9 @@ def train_segmenter(
         "encoder": encoder,
         "input_size": INPUT_SIZE,
         "n_train": len(train_rows),
+        "n_plantseg_train": n_plantseg_train,
+        "n_healthy_negatives": n_negatives,
+        "init_checkpoint": init_checkpoint,
         "n_train_available": sum(1 for r in rows if r["split"] == "train"),
         "n_val": len(val_rows),
         "n_test": len(test_rows),
@@ -299,7 +321,8 @@ def load_segmenter(path: str | Path) -> tuple[nn.Module, dict[str, Any]]:
     blob = torch.load(path, map_location="cpu", weights_only=False)
     meta = blob["meta"]
     model = LesionUNet(meta["encoder"], pretrained=False)
-    model.load_state_dict(blob["state_dict"])
+    # Shipped weights are stored as float16 to halve the file; inference runs in float32.
+    model.load_state_dict({k: v.float() if v.is_floating_point() else v for k, v in blob["state_dict"].items()})
     model.eval()
     return model, meta
 

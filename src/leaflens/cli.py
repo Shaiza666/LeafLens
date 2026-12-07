@@ -84,6 +84,66 @@ def _cmd_field(args: argparse.Namespace) -> None:
     print(json.dumps({key: payload[key] for key in ("status", "n_scored", "accuracy", "macro_f1")}, indent=2))
 
 
+def _cmd_prepare(args: argparse.Namespace) -> None:
+    from leaflens.prepare import prepare_plantdoc, prepare_plantseg
+
+    if args.dataset in ("plantdoc", "all"):
+        print(f"plantdoc -> {prepare_plantdoc()}", flush=True)
+    if args.dataset in ("plantseg", "all"):
+        print(f"plantseg -> {prepare_plantseg()}", flush=True)
+
+
+def _cmd_field_train(args: argparse.Namespace) -> None:
+    from leaflens.field_train import run_field_experiment
+
+    run_field_experiment(args.config)
+
+
+def _cmd_field_score(args: argparse.Namespace) -> None:
+    from leaflens.field_train import score_existing_checkpoint
+
+    print(json.dumps(score_existing_checkpoint(args.checkpoint, args.config, args.output)["scores"], indent=2))
+
+
+def _cmd_train_lesion(args: argparse.Namespace) -> None:
+    from leaflens.lesion import train_segmenter
+
+    metrics = train_segmenter(
+        encoder=args.encoder,
+        epochs=args.epochs,
+        batch_size=args.batch_size,
+        train_limit=args.train_limit,
+        threads=args.threads,
+        checkpoint=args.checkpoint,
+    )
+    print(json.dumps(metrics["test"], indent=2))
+
+
+def _cmd_lesion_baseline(args: argparse.Namespace) -> None:
+    from leaflens.lesion import hsv_baseline_on_plantseg, load_plantseg_index
+
+    rows, folder = load_plantseg_index()
+    test = [row for row in rows if row["split"] == "test"]
+    payload = {
+        "method": "hsv-color-heuristic (affected = leaf-like pixels outside the green band)",
+        "split": "PlantSeg test",
+        "test": hsv_baseline_on_plantseg(test, folder),
+    }
+    destination = project_root() / "results" / "lesion" / "hsv_baseline.json"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    print(json.dumps(payload, indent=2))
+
+
+def _cmd_reliability(args: argparse.Namespace) -> None:
+    from leaflens.reliability import run_reliability
+
+    payload = run_reliability(args.deploy, args.baseline)
+    for name, exp in payload["experiments"].items():
+        cal = exp["calibration"]["both_tests"]
+        print(f"{name}: T={exp['temperature']:.3f} ECE {cal['ece_before']:.4f} -> {cal['ece_after']:.4f}")
+
+
 def _cmd_app(args: argparse.Namespace) -> None:
     from leaflens.ui import build_demo
 
@@ -131,6 +191,37 @@ def build_parser() -> argparse.ArgumentParser:
     field.add_argument("--checkpoint", required=True)
     field.add_argument("--revision", default="v0.1.0")
     field.set_defaults(func=_cmd_field)
+
+    prepare = sub.add_parser("prepare-data", help="Cache resized PlantDoc and PlantSeg copies")
+    prepare.add_argument("--dataset", default="all", choices=["plantdoc", "plantseg", "all"])
+    prepare.set_defaults(func=_cmd_prepare)
+
+    ftrain = sub.add_parser("field-train", help="Train on PlantVillage and/or PlantDoc and score both test sets")
+    ftrain.add_argument("--config", required=True)
+    ftrain.set_defaults(func=_cmd_field_train)
+
+    fscore = sub.add_parser("field-score", help="Score a saved checkpoint on both test sets and save logits")
+    fscore.add_argument("--checkpoint", required=True)
+    fscore.add_argument("--config", required=True)
+    fscore.add_argument("--output", required=True)
+    fscore.set_defaults(func=_cmd_field_score)
+
+    lesion = sub.add_parser("train-lesion", help="Train the PlantSeg lesion U-Net")
+    lesion.add_argument("--encoder", default="mobilenetv3_large_100")
+    lesion.add_argument("--epochs", type=int, default=5)
+    lesion.add_argument("--batch-size", type=int, default=12)
+    lesion.add_argument("--train-limit", type=int, default=None)
+    lesion.add_argument("--threads", type=int, default=4)
+    lesion.add_argument("--checkpoint", default="models/lesion_unet.pt")
+    lesion.set_defaults(func=_cmd_train_lesion)
+
+    lbase = sub.add_parser("lesion-baseline", help="Score the old HSV rule against PlantSeg test masks")
+    lbase.set_defaults(func=_cmd_lesion_baseline)
+
+    rel = sub.add_parser("reliability", help="Temperature scaling, ECE, and rejection thresholds")
+    rel.add_argument("--deploy", required=True, help="Experiment folder under results/field")
+    rel.add_argument("--baseline", default="baseline_frozen_b0")
+    rel.set_defaults(func=_cmd_reliability)
 
     app = sub.add_parser("app", help="Launch the Gradio app")
     app.add_argument("--host", default="0.0.0.0")

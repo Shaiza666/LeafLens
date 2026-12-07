@@ -1,0 +1,7 @@
+base: base.yaml
+# PlantDoc train only, last two EfficientNet stages fine-tuned.
+name: plantdoc_finetune_b0
+output_dir: results/field/plantdoc_finetune_b0
+checkpoint: runs/field/plantdoc_finetune_b0.pt
+data: {sources: [plantdoc]}
+train: {freeze_backbone: true, train_last_blocks: 2, lr: 0.001, backbone_lr: 0.0001}

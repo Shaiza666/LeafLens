@@ -35,7 +35,12 @@ from leaflens.data import (
     load_plantvillage,
     make_loader,
 )
-from leaflens.model import build_model, count_parameters, freeze_for_transfer
+from leaflens.model import (
+    backbone_and_head_params,
+    build_model,
+    count_parameters,
+    freeze_for_transfer,
+)
 from leaflens.paths import project_root
 from leaflens.seed import set_seed
 
@@ -66,13 +71,21 @@ def fit(
     use_amp: bool,
     out_dir: Path,
     class_names: list[str] | None = None,
+    backbone_lr: float | None = None,
 ) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     model.to(device)
     parameters = [param for param in model.parameters() if param.requires_grad]
     if not parameters:
         raise RuntimeError("No trainable parameters. Check freeze_backbone.")
-    optimizer = torch.optim.AdamW(parameters, lr=lr, weight_decay=weight_decay)
+    if backbone_lr is None:
+        groups: list[dict[str, Any]] = [{"params": parameters, "lr": lr}]
+    else:
+        trunk, head = backbone_and_head_params(model)
+        groups = [{"params": head, "lr": lr}]
+        if trunk:
+            groups.append({"params": trunk, "lr": backbone_lr})
+    optimizer = torch.optim.AdamW(groups, lr=lr, weight_decay=weight_decay)
     scaler = torch.amp.GradScaler(device.type, enabled=use_amp) if use_amp else None
     names = class_names or CLASSES
     history: list[dict[str, float]] = []

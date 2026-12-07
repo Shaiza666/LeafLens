@@ -56,6 +56,10 @@ def load_config(path: str | Path) -> dict[str, Any]:
     raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
     if not isinstance(raw, dict):
         raise ValueError(f"Config {path} must be a mapping.")
+    base = raw.pop("base", None)
+    if base:
+        parent = load_config(Path(path).parent / base)
+        return deep_merge(parent, raw)
     return deep_merge(DEFAULTS, raw)
 
 

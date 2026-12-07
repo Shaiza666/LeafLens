@@ -1,0 +1,7 @@
+base: base.yaml
+name: mixed_finetune_mnv3
+output_dir: results/field/mixed_finetune_mnv3
+checkpoint: runs/field/mixed_finetune_mnv3.pt
+model: {backbone: mobilenetv3_small_100}
+data: {sources: [plantvillage, plantdoc]}
+train: {freeze_backbone: true, train_last_blocks: 2, lr: 0.001, backbone_lr: 0.0001}

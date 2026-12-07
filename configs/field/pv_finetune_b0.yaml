@@ -1,0 +1,7 @@
+base: base.yaml
+# PlantVillage only. Last two EfficientNet stages and the head conv are trained.
+name: pv_finetune_b0
+output_dir: results/field/pv_finetune_b0
+checkpoint: runs/field/pv_finetune_b0.pt
+data: {sources: [plantvillage]}
+train: {freeze_backbone: true, train_last_blocks: 2, lr: 0.001, backbone_lr: 0.0001}

@@ -1,0 +1,7 @@
+base: base.yaml
+# PlantVillage + PlantDoc train, trunk frozen, head only.
+name: mixed_frozen_b0
+output_dir: results/field/mixed_frozen_b0
+checkpoint: runs/field/mixed_frozen_b0.pt
+data: {sources: [plantvillage, plantdoc]}
+train: {freeze_backbone: true, train_last_blocks: 0, lr: 0.001}

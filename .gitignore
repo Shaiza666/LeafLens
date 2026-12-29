@@ -1,0 +1,31 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.DS_Store
+*.log
+
+# Local data and model caches. Split manifests and metrics under results/ are tracked.
+data/cache/
+data/raw/
+data/hf/
+.hf_home/
+wandb/
+runs/
+outputs/
+
+# Training scratch checkpoints (optimizer state). Deployable weights live in models/.
+*.tmp
+*.ckpt
+results/**/last.pt
+results/**/optimizer.pt
+results/latest_report.pdf

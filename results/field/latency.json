@@ -1,0 +1,32 @@
+{
+  "classifier_onnx_cpu": {
+    "provider": "CPUExecutionProvider",
+    "batch": 1,
+    "image_size": 224,
+    "warmup": 10,
+    "repeats": 40,
+    "mean_ms": 4.198294750312925,
+    "p50_ms": 3.6160105009912513,
+    "p95_ms": 5.828275454405227
+  },
+  "classifier_pytorch_cpu": {
+    "provider": "pytorch-cpu",
+    "batch": 1,
+    "image_size": 224,
+    "warmup": 5,
+    "repeats": 20,
+    "mean_ms": 10.802275249443483,
+    "p50_ms": 10.210113003267907,
+    "p95_ms": 13.831058449432025
+  },
+  "lesion_unet_pytorch_cpu": {
+    "mean_ms": 22.36205949957366,
+    "p50_ms": 21.318566497939173,
+    "p95_ms": 32.05886834330158,
+    "runs": 20,
+    "warmup": 5,
+    "input": "1x3x256x256"
+  },
+  "threads": 4,
+  "note": "Batch 1, measured on the same shared CPU box used for training, after the training jobs finished."
+}

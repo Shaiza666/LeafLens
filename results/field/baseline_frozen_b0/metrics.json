@@ -1,0 +1,33 @@
+{
+  "name": "baseline_frozen_b0",
+  "checkpoint": "models/efficientnet_b0.pt",
+  "backbone": "efficientnet_b0",
+  "freeze_backbone": true,
+  "sources": [
+    "plantvillage"
+  ],
+  "scores": {
+    "pv_val": {
+      "n": 456,
+      "accuracy": 0.9166666666666666,
+      "macro_f1": 0.9159324961842125
+    },
+    "pv_test": {
+      "n": 608,
+      "accuracy": 0.8585526315789473,
+      "macro_f1": 0.8566263179904497
+    },
+    "pd_val": {
+      "n": 351,
+      "accuracy": 0.21937321937321938,
+      "macro_f1": 0.19011252634799994,
+      "n_classes_present": 27
+    },
+    "pd_test": {
+      "n": 236,
+      "accuracy": 0.3305084745762712,
+      "macro_f1": 0.30294817354737685,
+      "n_classes_present": 27
+    }
+  }
+}

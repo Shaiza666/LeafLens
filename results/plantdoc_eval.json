@@ -1,0 +1,16 @@
+{
+  "status": "ok",
+  "dataset": "geraldmc/plantdoc-full",
+  "revision": "v0.1.0",
+  "license": "CC-BY-4.0",
+  "citation": "Singh et al., PlantDoc, 2020.",
+  "split": "test",
+  "n_scored": 236,
+  "n_skipped_non_test": 2342,
+  "n_skipped_unmapped": 0,
+  "unmapped_labels": [],
+  "accuracy": 0.3305084745762712,
+  "macro_f1": 0.3018157127657933,
+  "checkpoint": "models/efficientnet_b0.pt",
+  "note": "Field photos with cluttered backgrounds. Labels were mapped by hand onto PlantVillage classes where the correspondence is direct. Cherry and some pepper classes are only approximate. Per-class PlantDoc test counts are tiny, so this figure is a domain-shift check, not a stable benchmark."
+}

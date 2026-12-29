@@ -1,0 +1,97 @@
+{
+  "encoder": "mobilenetv3_large_100",
+  "input_size": 256,
+  "n_train": 4000,
+  "n_train_available": 7916,
+  "n_val": 1247,
+  "n_test": 2295,
+  "epochs": 5,
+  "batch_size": 12,
+  "train_seconds": 4291.665133117,
+  "best_val_dice_micro": 0.7601359153518953,
+  "test": {
+    "n_images": 2295,
+    "dice_micro": 0.7626190573053044,
+    "iou_micro": 0.6163171186752865,
+    "dice_mean_per_image": 0.6687232138448295,
+    "iou_mean_per_image": 0.5516029265510651,
+    "precision_micro": 0.744077366546247,
+    "recall_micro": 0.7821084459038418
+  },
+  "threshold": 0.5,
+  "seed": 42,
+  "checkpoint": "runs/lesion/lesion_unet_v1_fp32.pt (not shipped; superseded by the healthy-negative fine-tune)",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.1144916836619376,
+      "val_n_images": 1247,
+      "val_dice_micro": 0.6986144690039986,
+      "val_iou_micro": 0.5368236025102581,
+      "val_dice_mean_per_image": 0.6036676461684772,
+      "val_iou_mean_per_image": 0.4790578320221292,
+      "val_precision_micro": 0.627764061580648,
+      "val_recall_micro": 0.7874920165219856,
+      "elapsed_s": 779.968571963007
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.7810795890986919,
+      "val_n_images": 1247,
+      "val_dice_micro": 0.7320056771881222,
+      "val_iou_micro": 0.5772941282298816,
+      "val_dice_mean_per_image": 0.6353391204684492,
+      "val_iou_mean_per_image": 0.5150651160446313,
+      "val_precision_micro": 0.6844186327399665,
+      "val_recall_micro": 0.7867045761389255,
+      "elapsed_s": 1678.2942751950031
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.6824611352682114,
+      "val_n_images": 1247,
+      "val_dice_micro": 0.7446541682546444,
+      "val_iou_micro": 0.5931864745345297,
+      "val_dice_mean_per_image": 0.6597106161349829,
+      "val_iou_mean_per_image": 0.5408191403688842,
+      "val_precision_micro": 0.6661915855401562,
+      "val_recall_micro": 0.8440664636994196,
+      "elapsed_s": 2660.585554035002
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.6207033079564571,
+      "val_n_images": 1247,
+      "val_dice_micro": 0.7601359153518953,
+      "val_iou_micro": 0.6130800341455452,
+      "val_dice_mean_per_image": 0.6649341011410412,
+      "val_iou_mean_per_image": 0.5459979692879331,
+      "val_precision_micro": 0.7444919696056697,
+      "val_recall_micro": 0.776451422330365,
+      "elapsed_s": 3460.502131087007
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.590445284217596,
+      "val_n_images": 1247,
+      "val_dice_micro": 0.7572374924740936,
+      "val_iou_micro": 0.6093179411902304,
+      "val_dice_mean_per_image": 0.6703282630611831,
+      "val_iou_mean_per_image": 0.5516521099809881,
+      "val_precision_micro": 0.7064319209124769,
+      "val_recall_micro": 0.8159170797895257,
+      "elapsed_s": 4291.664790987008
+    }
+  ],
+  "note": "Masks and images resized to 256x256 before training and scoring. All PlantSeg disease ids are merged into one lesion class.",
+  "test_fp16_weights": {
+    "n_images": 2295,
+    "dice_micro": 0.7626109171711337,
+    "iou_micro": 0.6163064857721914,
+    "dice_mean_per_image": 0.668718603379839,
+    "iou_mean_per_image": 0.5515842919970596,
+    "precision_micro": 0.74419966427983,
+    "recall_micro": 0.7819562556105355
+  },
+  "shipped_weights": "float16 (loaded back to float32 for inference)"
+}

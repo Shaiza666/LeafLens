@@ -1,0 +1,35 @@
+seed: 42
+data:
+  dataset: geraldmc/plantvillage-full
+  revision: v0.1.0
+  image_size: 224
+  train_per_class: 48
+  val_per_class: 12
+  test_per_class: 16
+  max_images_per_leaf: 3
+  num_workers: 0
+  manifest: results/split_manifest.json
+  plantdoc_val_fraction: 0.15
+  sources:
+  - plantvillage
+  - plantdoc
+model:
+  backbone: mobilenetv3_small_100
+  pretrained: true
+  num_classes: 38
+  dropout: 0.2
+train:
+  epochs: 12
+  batch_size: 16
+  lr: 0.001
+  weight_decay: 0.0001
+  patience: 4
+  amp: false
+  freeze_backbone: true
+  freeze_bn: true
+  threads: 4
+  train_last_blocks: 2
+  backbone_lr: 0.0001
+output_dir: results/field/mixed_finetune_mnv3
+checkpoint: runs/field/mixed_finetune_mnv3.pt
+name: mixed_finetune_mnv3

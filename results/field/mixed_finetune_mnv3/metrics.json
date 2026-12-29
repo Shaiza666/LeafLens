@@ -1,0 +1,51 @@
+{
+  "name": "mixed_finetune_mnv3",
+  "backbone": "mobilenetv3_small_100",
+  "sources": [
+    "plantvillage",
+    "plantdoc"
+  ],
+  "freeze_backbone": true,
+  "train_last_blocks": 2,
+  "lr": 0.001,
+  "backbone_lr": 0.0001,
+  "init_checkpoint": null,
+  "parameter_count": 1556806,
+  "trainable_parameter_count": 1358798,
+  "n_train": 3815,
+  "n_val": 807,
+  "n_plantdoc_train": 1991,
+  "epochs_max": 12,
+  "epochs_ran": 12,
+  "best_val_macro_f1": 0.8056158625695101,
+  "train_seconds": 452.9446694250073,
+  "eval_seconds": 17.119872153998585,
+  "image_size": 224,
+  "seed": 42,
+  "device": "cpu",
+  "scores": {
+    "pv_val": {
+      "n": 456,
+      "accuracy": 0.9013157894736842,
+      "macro_f1": 0.8995347614653056
+    },
+    "pv_test": {
+      "n": 608,
+      "accuracy": 0.8898026315789473,
+      "macro_f1": 0.8893135761751768
+    },
+    "pd_val": {
+      "n": 351,
+      "accuracy": 0.6267806267806267,
+      "macro_f1": 0.6081821823328929,
+      "n_classes_present": 27
+    },
+    "pd_test": {
+      "n": 236,
+      "accuracy": 0.5211864406779662,
+      "macro_f1": 0.510895240020141,
+      "n_classes_present": 27
+    }
+  },
+  "checkpoint": "runs/field/mixed_finetune_mnv3.pt"
+}

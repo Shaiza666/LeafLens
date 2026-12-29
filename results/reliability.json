@@ -1,0 +1,552 @@
+{
+  "coverage_target": 0.95,
+  "experiments": {
+    "baseline_frozen_b0": {
+      "temperature": 1.5326788502705049,
+      "calibration": {
+        "pv_test": {
+          "n": 608,
+          "ece_before": 0.04542978757404184,
+          "ece_after": 0.1792479150830523,
+          "nll_before": 0.43517810106277466,
+          "nll_after": 0.5930533409118652
+        },
+        "pd_test": {
+          "n": 236,
+          "ece_before": 0.22497252160209724,
+          "ece_after": 0.10627903347298252,
+          "nll_before": 3.15217661857605,
+          "nll_after": 2.6824162006378174
+        },
+        "both_tests": {
+          "n": 844,
+          "ece_before": 0.03793356378708405,
+          "ece_after": 0.11231593747062704,
+          "nll_before": 1.194907546043396,
+          "nll_after": 1.1772828102111816
+        }
+      },
+      "rejection": {
+        "rule": "reject when temperature-scaled top probability < threshold (keeps 95% of validation)",
+        "threshold": 0.1631217896938324,
+        "in_distribution": {
+          "pv_test": {
+            "n": 608,
+            "accepted": 599,
+            "coverage": 0.9851973684210527,
+            "accuracy_all": 0.8585526315789473,
+            "accuracy_accepted": 0.8714524207011686,
+            "wrong_and_rejected": 9,
+            "wrong_total": 86
+          },
+          "pd_test": {
+            "n": 236,
+            "accepted": 217,
+            "coverage": 0.9194915254237288,
+            "accuracy_all": 0.3305084745762712,
+            "accuracy_accepted": 0.35023041474654376,
+            "wrong_and_rejected": 17,
+            "wrong_total": 158
+          },
+          "both_tests": {
+            "n": 844,
+            "accepted": 816,
+            "coverage": 0.966824644549763,
+            "accuracy_all": 0.7109004739336493,
+            "accuracy_accepted": 0.7328431372549019,
+            "wrong_and_rejected": 26,
+            "wrong_total": 244
+          }
+        },
+        "out_of_distribution": {
+          "imagenette_val": {
+            "n": 3925,
+            "rejected": 1974,
+            "rejection_rate": 0.5029299363057325,
+            "median_confidence": 0.16246426105499268,
+            "auroc_vs_both_tests": 0.9088115434539801
+          },
+          "plantseg_uncovered_crops": {
+            "n": 1076,
+            "rejected": 134,
+            "rejection_rate": 0.12453531598513011,
+            "median_confidence": 0.29090267419815063,
+            "auroc_vs_both_tests": 0.7785197061259008
+          }
+        }
+      },
+      "old_app_rule": {
+        "rule": "raw softmax top probability < 0.40",
+        "threshold": 0.4,
+        "in_distribution": {
+          "pv_test": {
+            "n": 608,
+            "accepted": 568,
+            "coverage": 0.9342105263157895,
+            "accuracy_all": 0.8585526315789473,
+            "accuracy_accepted": 0.8926056338028169,
+            "wrong_and_rejected": 25,
+            "wrong_total": 86
+          },
+          "pd_test": {
+            "n": 236,
+            "accepted": 164,
+            "coverage": 0.6949152542372882,
+            "accuracy_all": 0.3305084745762712,
+            "accuracy_accepted": 0.38414634146341464,
+            "wrong_and_rejected": 57,
+            "wrong_total": 158
+          }
+        },
+        "out_of_distribution": {
+          "imagenette_val": {
+            "n": 3925,
+            "rejected": 2808,
+            "rejection_rate": 0.7154140127388535,
+            "median_confidence": 0.27627265453338623
+          },
+          "plantseg_uncovered_crops": {
+            "n": 1076,
+            "rejected": 410,
+            "rejection_rate": 0.38104089219330856,
+            "median_confidence": 0.46797770261764526
+          }
+        }
+      }
+    },
+    "baseline_frozen_mnv3": {
+      "temperature": 1.759127741317544,
+      "calibration": {
+        "pv_test": {
+          "n": 608,
+          "ece_before": 0.029792798437962405,
+          "ece_after": 0.19819103806328617,
+          "nll_before": 0.4996424615383148,
+          "nll_after": 0.6827549338340759
+        },
+        "pd_test": {
+          "n": 236,
+          "ece_before": 0.3698916748418646,
+          "ece_after": 0.14545581628710538,
+          "nll_before": 3.863779306411743,
+          "nll_after": 3.0089027881622314
+        },
+        "both_tests": {
+          "n": 844,
+          "ece_before": 0.10072212274323142,
+          "ece_after": 0.10845641638218509,
+          "nll_before": 1.440325379371643,
+          "nll_after": 1.333194375038147
+        }
+      },
+      "rejection": {
+        "rule": "reject when temperature-scaled top probability < threshold (keeps 95% of validation)",
+        "threshold": 0.16032010316848755,
+        "in_distribution": {
+          "pv_test": {
+            "n": 608,
+            "accepted": 604,
+            "coverage": 0.993421052631579,
+            "accuracy_all": 0.84375,
+            "accuracy_accepted": 0.847682119205298,
+            "wrong_and_rejected": 3,
+            "wrong_total": 95
+          },
+          "pd_test": {
+            "n": 236,
+            "accepted": 209,
+            "coverage": 0.885593220338983,
+            "accuracy_all": 0.21610169491525424,
+            "accuracy_accepted": 0.23923444976076555,
+            "wrong_and_rejected": 26,
+            "wrong_total": 185
+          },
+          "both_tests": {
+            "n": 844,
+            "accepted": 813,
+            "coverage": 0.9632701421800948,
+            "accuracy_all": 0.6682464454976303,
+            "accuracy_accepted": 0.6912669126691267,
+            "wrong_and_rejected": 29,
+            "wrong_total": 280
+          }
+        }
+      }
+    },
+    "mixed_finetune_b0": {
+      "temperature": 1.4855464901354931,
+      "calibration": {
+        "pv_test": {
+          "n": 608,
+          "ece_before": 0.04597447670407984,
+          "ece_after": 0.019437912116317374,
+          "nll_before": 0.3259468972682953,
+          "nll_after": 0.3066588342189789
+        },
+        "pd_test": {
+          "n": 236,
+          "ece_before": 0.2472334387948958,
+          "ece_after": 0.1607367362258798,
+          "nll_before": 1.6664905548095703,
+          "nll_after": 1.3503602743148804
+        },
+        "both_tests": {
+          "n": 844,
+          "ece_before": 0.10095868761081833,
+          "ece_after": 0.04699633729542603,
+          "nll_before": 0.7007908821105957,
+          "nll_after": 0.5984994769096375
+        }
+      },
+      "rejection": {
+        "rule": "reject when temperature-scaled top probability < threshold (keeps 95% of validation)",
+        "threshold": 0.3486374616622925,
+        "in_distribution": {
+          "pv_test": {
+            "n": 608,
+            "accepted": 594,
+            "coverage": 0.9769736842105263,
+            "accuracy_all": 0.8898026315789473,
+            "accuracy_accepted": 0.9023569023569024,
+            "wrong_and_rejected": 9,
+            "wrong_total": 67
+          },
+          "pd_test": {
+            "n": 236,
+            "accepted": 214,
+            "coverage": 0.9067796610169492,
+            "accuracy_all": 0.576271186440678,
+            "accuracy_accepted": 0.6214953271028038,
+            "wrong_and_rejected": 19,
+            "wrong_total": 100
+          },
+          "both_tests": {
+            "n": 844,
+            "accepted": 808,
+            "coverage": 0.957345971563981,
+            "accuracy_all": 0.8021327014218009,
+            "accuracy_accepted": 0.8279702970297029,
+            "wrong_and_rejected": 28,
+            "wrong_total": 167
+          }
+        },
+        "out_of_distribution": {
+          "imagenette_val": {
+            "n": 3925,
+            "rejected": 3381,
+            "rejection_rate": 0.8614012738853504,
+            "median_confidence": 0.1929129958152771,
+            "auroc_vs_both_tests": 0.9801062577353821
+          },
+          "plantseg_uncovered_crops": {
+            "n": 1076,
+            "rejected": 279,
+            "rejection_rate": 0.25929368029739774,
+            "median_confidence": 0.521230936050415,
+            "auroc_vs_both_tests": 0.8151262354868831
+          }
+        }
+      }
+    },
+    "mixed_finetune_mnv3": {
+      "temperature": 1.5956913737450924,
+      "calibration": {
+        "pv_test": {
+          "n": 608,
+          "ece_before": 0.04445135804187313,
+          "ece_after": 0.02028196322192488,
+          "nll_before": 0.34450963139533997,
+          "nll_after": 0.32508522272109985
+        },
+        "pd_test": {
+          "n": 236,
+          "ece_before": 0.25022037630364047,
+          "ece_after": 0.1700441850570299,
+          "nll_before": 2.0393381118774414,
+          "nll_after": 1.6032062768936157
+        },
+        "both_tests": {
+          "n": 844,
+          "ece_before": 0.10078949936758286,
+          "ece_after": 0.03748945217420706,
+          "nll_before": 0.8184189796447754,
+          "nll_after": 0.6824744939804077
+        }
+      },
+      "rejection": {
+        "rule": "reject when temperature-scaled top probability < threshold (keeps 95% of validation)",
+        "threshold": 0.3069026470184326,
+        "in_distribution": {
+          "pv_test": {
+            "n": 608,
+            "accepted": 600,
+            "coverage": 0.9868421052631579,
+            "accuracy_all": 0.8898026315789473,
+            "accuracy_accepted": 0.8966666666666666,
+            "wrong_and_rejected": 5,
+            "wrong_total": 67
+          },
+          "pd_test": {
+            "n": 236,
+            "accepted": 211,
+            "coverage": 0.8940677966101694,
+            "accuracy_all": 0.5211864406779662,
+            "accuracy_accepted": 0.5639810426540285,
+            "wrong_and_rejected": 21,
+            "wrong_total": 113
+          },
+          "both_tests": {
+            "n": 844,
+            "accepted": 811,
+            "coverage": 0.9609004739336493,
+            "accuracy_all": 0.7867298578199052,
+            "accuracy_accepted": 0.8101109741060419,
+            "wrong_and_rejected": 26,
+            "wrong_total": 180
+          }
+        }
+      }
+    },
+    "mixed_frozen_b0": {
+      "temperature": 0.9620521922954977,
+      "calibration": {
+        "pv_test": {
+          "n": 608,
+          "ece_before": 0.045273015324614564,
+          "ece_after": 0.03619985525055148,
+          "nll_before": 0.534276008605957,
+          "nll_after": 0.5293856859207153
+        },
+        "pd_test": {
+          "n": 236,
+          "ece_before": 0.10335627267673864,
+          "ece_after": 0.11282890612038515,
+          "nll_before": 1.5273692607879639,
+          "nll_after": 1.5454717874526978
+        },
+        "both_tests": {
+          "n": 844,
+          "ece_before": 0.03533982487298302,
+          "ece_after": 0.03793666596520004,
+          "nll_before": 0.8119655847549438,
+          "nll_after": 0.8135046362876892
+        }
+      },
+      "rejection": {
+        "rule": "reject when temperature-scaled top probability < threshold (keeps 95% of validation)",
+        "threshold": 0.31536442041397095,
+        "in_distribution": {
+          "pv_test": {
+            "n": 608,
+            "accepted": 581,
+            "coverage": 0.9555921052631579,
+            "accuracy_all": 0.8355263157894737,
+            "accuracy_accepted": 0.8554216867469879,
+            "wrong_and_rejected": 16,
+            "wrong_total": 100
+          },
+          "pd_test": {
+            "n": 236,
+            "accepted": 217,
+            "coverage": 0.9194915254237288,
+            "accuracy_all": 0.5677966101694916,
+            "accuracy_accepted": 0.5990783410138248,
+            "wrong_and_rejected": 15,
+            "wrong_total": 102
+          },
+          "both_tests": {
+            "n": 844,
+            "accepted": 798,
+            "coverage": 0.9454976303317536,
+            "accuracy_all": 0.7606635071090048,
+            "accuracy_accepted": 0.7857142857142857,
+            "wrong_and_rejected": 31,
+            "wrong_total": 202
+          }
+        }
+      }
+    },
+    "plantdoc_finetune_b0": {
+      "temperature": 2.9660516551864,
+      "calibration": {
+        "pv_test": {
+          "n": 608,
+          "ece_before": 0.39020041307728537,
+          "ece_after": 0.06957410116630951,
+          "nll_before": 5.688638687133789,
+          "nll_after": 3.04164719581604
+        },
+        "pd_test": {
+          "n": 236,
+          "ece_before": 0.22007970789731562,
+          "ece_after": 0.14997212077348918,
+          "nll_before": 1.7112568616867065,
+          "nll_after": 1.4480957984924316
+        },
+        "both_tests": {
+          "n": 844,
+          "ece_before": 0.3417002656342577,
+          "ece_after": 0.0588594310833097,
+          "nll_before": 4.576479434967041,
+          "nll_after": 2.596057176589966
+        }
+      },
+      "rejection": {
+        "rule": "reject when temperature-scaled top probability < threshold (keeps 95% of validation)",
+        "threshold": 0.13341470062732697,
+        "in_distribution": {
+          "pv_test": {
+            "n": 608,
+            "accepted": 559,
+            "coverage": 0.9194078947368421,
+            "accuracy_all": 0.32894736842105265,
+            "accuracy_accepted": 0.3434704830053667,
+            "wrong_and_rejected": 41,
+            "wrong_total": 408
+          },
+          "pd_test": {
+            "n": 236,
+            "accepted": 226,
+            "coverage": 0.9576271186440678,
+            "accuracy_all": 0.6101694915254238,
+            "accuracy_accepted": 0.6283185840707964,
+            "wrong_and_rejected": 8,
+            "wrong_total": 92
+          },
+          "both_tests": {
+            "n": 844,
+            "accepted": 785,
+            "coverage": 0.9300947867298578,
+            "accuracy_all": 0.4075829383886256,
+            "accuracy_accepted": 0.42547770700636944,
+            "wrong_and_rejected": 49,
+            "wrong_total": 500
+          }
+        }
+      }
+    },
+    "pv_finetune_b0": {
+      "temperature": 2.254976127306398,
+      "calibration": {
+        "pv_test": {
+          "n": 608,
+          "ece_before": 0.027829451241383443,
+          "ece_after": 0.13556872871949488,
+          "nll_before": 0.3070393204689026,
+          "nll_after": 0.4101978540420532
+        },
+        "pd_test": {
+          "n": 236,
+          "ece_before": 0.3973523947899625,
+          "ece_after": 0.13641864803256626,
+          "nll_before": 4.175111770629883,
+          "nll_after": 2.7661898136138916
+        },
+        "both_tests": {
+          "n": 844,
+          "ece_before": 0.12592004921057776,
+          "ece_after": 0.07726330430163027,
+          "nll_before": 1.3886330127716064,
+          "nll_after": 1.0689823627471924
+        }
+      },
+      "rejection": {
+        "rule": "reject when temperature-scaled top probability < threshold (keeps 95% of validation)",
+        "threshold": 0.1462087780237198,
+        "in_distribution": {
+          "pv_test": {
+            "n": 608,
+            "accepted": 606,
+            "coverage": 0.9967105263157895,
+            "accuracy_all": 0.9177631578947368,
+            "accuracy_accepted": 0.9207920792079208,
+            "wrong_and_rejected": 2,
+            "wrong_total": 50
+          },
+          "pd_test": {
+            "n": 236,
+            "accepted": 216,
+            "coverage": 0.9152542372881356,
+            "accuracy_all": 0.2838983050847458,
+            "accuracy_accepted": 0.3101851851851852,
+            "wrong_and_rejected": 20,
+            "wrong_total": 169
+          },
+          "both_tests": {
+            "n": 844,
+            "accepted": 822,
+            "coverage": 0.9739336492890995,
+            "accuracy_all": 0.740521327014218,
+            "accuracy_accepted": 0.7603406326034063,
+            "wrong_and_rejected": 22,
+            "wrong_total": 219
+          }
+        }
+      }
+    },
+    "pv_finetune_mnv3": {
+      "temperature": 3.0129087357729127,
+      "calibration": {
+        "pv_test": {
+          "n": 608,
+          "ece_before": 0.053299336351062127,
+          "ece_after": 0.22002218872014628,
+          "nll_before": 0.3584791123867035,
+          "nll_after": 0.570745587348938
+        },
+        "pd_test": {
+          "n": 236,
+          "ece_before": 0.6013577375876702,
+          "ece_after": 0.1862243517475613,
+          "nll_before": 6.257444858551025,
+          "nll_after": 3.169271230697632
+        },
+        "both_tests": {
+          "n": 844,
+          "ece_before": 0.19648675719426145,
+          "ece_after": 0.11401230559388609,
+          "nll_before": 2.007952928543091,
+          "nll_after": 1.2973475456237793
+        }
+      },
+      "rejection": {
+        "rule": "reject when temperature-scaled top probability < threshold (keeps 95% of validation)",
+        "threshold": 0.1462302803993225,
+        "in_distribution": {
+          "pv_test": {
+            "n": 608,
+            "accepted": 602,
+            "coverage": 0.9901315789473685,
+            "accuracy_all": 0.899671052631579,
+            "accuracy_accepted": 0.9036544850498339,
+            "wrong_and_rejected": 3,
+            "wrong_total": 61
+          },
+          "pd_test": {
+            "n": 236,
+            "accepted": 223,
+            "coverage": 0.9449152542372882,
+            "accuracy_all": 0.1652542372881356,
+            "accuracy_accepted": 0.16591928251121077,
+            "wrong_and_rejected": 11,
+            "wrong_total": 197
+          },
+          "both_tests": {
+            "n": 844,
+            "accepted": 825,
+            "coverage": 0.9774881516587678,
+            "accuracy_all": 0.6943127962085308,
+            "accuracy_accepted": 0.7042424242424242,
+            "wrong_and_rejected": 14,
+            "wrong_total": 258
+          }
+        }
+      }
+    }
+  },
+  "deploy": "mixed_finetune_b0",
+  "ood_sets": {
+    "imagenette_val": "Imagenette 160 px validation split (Jeremy Howard), 10 ImageNet classes, no plants.",
+    "plantseg_uncovered_crops": "PlantSeg test photos of crops with no PlantVillage class: Banana, Basil, Bean, Broccoli, Cabbage, Carrot, Cauliflower, Celery, Coffee, Cucumber, Eggplant, Garlic, Ginger, Lettuce, Maple, Plum, Rice, Tobacco, Wheat. Images are the 256x256 resized copies."
+  }
+}

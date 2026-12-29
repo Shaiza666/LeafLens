@@ -1,0 +1,66 @@
+[
+  {
+    "file": "gradcam_00_apple_apple_scab.jpg",
+    "example": "00_apple_apple_scab.jpg",
+    "class_label": "Apple___Apple_scab",
+    "display_name": "Apple \u00b7 Apple scab",
+    "confidence": 0.7060410976409912,
+    "severity_pct": 43.53
+  },
+  {
+    "file": "gradcam_01_apple_black_rot.jpg",
+    "example": "01_apple_black_rot.jpg",
+    "class_label": "Apple___Black_rot",
+    "display_name": "Apple \u00b7 Black rot",
+    "confidence": 0.9743034839630127,
+    "severity_pct": 41.92
+  },
+  {
+    "file": "gradcam_02_apple_cedar_apple_rust.jpg",
+    "example": "02_apple_cedar_apple_rust.jpg",
+    "class_label": "Apple___Cedar_apple_rust",
+    "display_name": "Apple \u00b7 Cedar apple rust",
+    "confidence": 0.987986147403717,
+    "severity_pct": 8.01
+  },
+  {
+    "file": "gradcam_03_apple_healthy.jpg",
+    "example": "03_apple_healthy.jpg",
+    "class_label": "Apple___healthy",
+    "display_name": "Apple \u00b7 healthy",
+    "confidence": 0.7514853477478027,
+    "severity_pct": 19.85
+  },
+  {
+    "file": "gradcam_04_blueberry_healthy.jpg",
+    "example": "04_blueberry_healthy.jpg",
+    "class_label": "Blueberry___healthy",
+    "display_name": "Blueberry \u00b7 healthy",
+    "confidence": 0.8729369640350342,
+    "severity_pct": 23.3
+  },
+  {
+    "file": "gradcam_05_cherry_powdery_mildew.jpg",
+    "example": "05_cherry_powdery_mildew.jpg",
+    "class_label": "Cherry_(including_sour)___Powdery_mildew",
+    "display_name": "Cherry \u00b7 Powdery mildew",
+    "confidence": 0.9980225563049316,
+    "severity_pct": 1.72
+  },
+  {
+    "file": "gradcam_06_cherry_healthy.jpg",
+    "example": "06_cherry_healthy.jpg",
+    "class_label": "Cherry_(including_sour)___healthy",
+    "display_name": "Cherry \u00b7 healthy",
+    "confidence": 0.9563302993774414,
+    "severity_pct": 1.26
+  },
+  {
+    "file": "gradcam_07_corn_maize_cercospora_leaf_spot_gray_leaf_spot.jpg",
+    "example": "07_corn_maize_cercospora_leaf_spot_gray_leaf_spot.jpg",
+    "class_label": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+    "display_name": "Corn (maize) \u00b7 Cercospora leaf spot Gray leaf spot",
+    "confidence": 0.46008381247520447,
+    "severity_pct": 11.23
+  }
+]

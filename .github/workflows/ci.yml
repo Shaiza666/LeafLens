@@ -23,26 +23,3 @@ jobs:
         run: ruff check src tests app.py
       - name: Test
         run: pytest
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
